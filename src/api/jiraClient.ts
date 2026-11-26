@@ -94,7 +94,8 @@ export class JiraClient {
     // ── Issues ──────────────────────────────────────────────────
 
     async getIssue(issueKey: string): Promise<JiraIssue> {
-        return this.apiRequest<JiraIssue>('GET', `issue/${issueKey}?expand=names`);
+        const params = new URLSearchParams({ fields: '*all', expand: 'names' });
+        return this.apiRequest<JiraIssue>('GET', `issue/${issueKey}?${params}`);
     }
 
     async createIssue(params: {

@@ -11,12 +11,16 @@ const ERR = 'Jira credentials not configured. Check ~/.devnexus-env.';
 export function registerJiraTools(server: Srv, client: JiraClient, cfg: McpConfig): void {
 
     // ── Get Issue ────────────────────────────────────────────────
-    server.tool('devnexus_jira_get_issue', 'Fetch all available fields of a Jira issue.',
+    server.tool('devnexus_jira_get_issue', 'Fetch all Jira issue fields available to your account, including the complete description and custom fields. Returns a readable summary and lossless JSON of every field returned by Jira.',
         { issueKey: z.string().describe('Jira issue key, e.g. PROJ-123') },
         async ({ issueKey }) => {
             const issue = await client.getIssue(issueKey);
             const fieldNames: Record<string, string> = issue.names || {};
             const flds = issue.fields as Record<string, unknown>;
+            const description = flds.description === undefined ? '(not returned by Jira)'
+                : flds.description === null || flds.description === '' ? '(none)'
+                : typeof flds.description === 'string' ? flds.description
+                : JSON.stringify(flds.description, null, 2);
 
             const fmtDate = (val: unknown): string =>
                 typeof val === 'string' && val ? val.substring(0, 10) : '—';
@@ -112,6 +116,7 @@ export function registerJiraTools(server: Srv, client: JiraClient, cfg: McpConfi
             const lines: string[] = [
                 `**${issue.key}**`,
                 `Summary: ${issue.fields.summary}`,
+                `Description:\n${description}`,
                 `Type: ${issue.fields.issuetype.name}`,
                 `Status: ${issue.fields.status.name}`,
                 `Priority: ${issue.fields.priority?.name || '—'}`,
@@ -125,9 +130,9 @@ export function registerJiraTools(server: Srv, client: JiraClient, cfg: McpConfi
                 `Resolution Date: ${fmtDate(flds.resolutiondate)}`,
                 `Start Date: ${startFieldId ? fmtDate(flds[startFieldId]) : '—'}`,
                 `Due Date: ${fmtDate(flds.duedate)}`,
-                `Labels: ${issue.fields.labels.join(', ') || 'none'}`,
+                `Labels: ${issue.fields.labels?.join(', ') || 'none'}`,
                 `Components: ${components?.map((c: any) => c.name).join(', ') || 'none'}`,
-                `Fix Versions: ${issue.fields.fixVersions.map((v: any) => v.name).join(', ') || 'none'}`,
+                `Fix Versions: ${issue.fields.fixVersions?.map((v: any) => v.name).join(', ') || 'none'}`,
                 `Affects Versions: ${versions?.map((v: any) => v.name).join(', ') || 'none'}`,
                 `Environment: ${environment || '—'}`,
                 `Time Tracking: original=${timetrack?.originalEstimate || '—'}, remaining=${timetrack?.remainingEstimate || '—'}, spent=${timetrack?.timeSpent || '—'}`,
@@ -135,11 +140,11 @@ export function registerJiraTools(server: Srv, client: JiraClient, cfg: McpConfi
                 `Watches: ${watches?.watchCount ?? '—'}`,
                 `Comments: ${comment?.total ?? 0} (use devnexus_jira_list_comments for full content)`,
                 `Attachments: ${attachment?.length ? attachment.map((a: any) => a.filename).join(', ') : 'none'}`,
-                `Description:\n${issue.fields.description || '(none)'}`,
                 `Subtasks:\n${subtasks}`,
                 `Issue Links:\n${issuelinks}`,
                 ...(dynamicLines.length ? ['\n--- Additional Fields ---', ...dynamicLines] : []),
                 `URL: ${client.getBrowseUrl(issue.key)}`,
+                `All Fields (JSON):\n\`\`\`json\n${JSON.stringify({ names: fieldNames, fields: flds }, null, 2)}\n\`\`\``,
             ];
 
             return ok(lines.join('\n'));

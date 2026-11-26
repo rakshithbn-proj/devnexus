@@ -7,6 +7,23 @@
 
 DevNexus is a standalone **MCP server** that exposes Jira Server and Bitbucket Server operations as tools for AI assistants. Connect it to VS Code Copilot, Claude Desktop, or any MCP-compatible client and interact with your DevOps toolchain in natural language.
 
+## VS Code Extension Without MCP
+
+DevNexus also provides a VS Code extension that exposes the same tools directly to Copilot Chat in Agent mode, without starting an MCP server. Your organization must allow the extension, Copilot tools, and sharing the returned data with your AI provider.
+
+Build the extension with Node.js 20+ and VS Code 1.146 or later:
+
+```bash
+npm ci --ignore-scripts
+npm run package:extension
+```
+
+In VS Code, run **Extensions: Install from VSIX** and select `devnexus-vscode.vsix`. Configure `~/.devnexus/config.json` as shown below, then select Agent mode. Run **Chat: Open Customizations**, select **Tools**, and enable **DevNexus for Copilot**. Older Local sessions use **Configure Tools** instead. Ask questions such as `get issue PROJ-123` or `list open pull requests`. VS Code can request confirmation before running a tool; review write actions carefully.
+
+If tools are missing, run **Developer: Reload Window**, then **DevNexus: Show Tool Status**. It checks extension activation and tool registration without reading credentials or calling your servers. The extension must be enabled in the window and profile where the chat is running; registering tools does not enable them in a chat session or override organization policies.
+
+The config contains PATs in plain text, so protect the file and do not paste tokens into chat. `npm ci --ignore-scripts` avoids the MCP package's automatic post-install setup when building only the extension.
+
 ## Tools
 
 **45 Jira tools** — get issues (all fields: description, reporter, components, links, time tracking, custom fields, and more), create/clone issues and subtasks, search with JQL, transition status, add/update/delete comments, update fields, log work, link issues, manage sprints/boards/epics, versions, components, watchers, votes, and changelog.

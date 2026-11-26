@@ -30,6 +30,9 @@
   },
   "scripts": {
     "build": "tsc -p ./",
+    "build:extension": "npm run build && node out/extension/generateManifest.js && esbuild src/extension/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=extension/dist/extension.js && node -e \"require('fs').copyFileSync('LICENSE', 'extension/LICENSE')\"",
+    "package:extension": "npm run build:extension && cd extension && vsce package --no-dependencies --out ../devnexus-vscode.vsix",
+    "test:extension": "npm run build:extension && node --test test/extension.test.cjs",
     "postinstall": "node out/mcp/setup.js",
     "prepublishOnly": "npm run build",
     "start": "node out/mcp/server.js",
@@ -41,6 +44,9 @@
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
+    "@types/vscode": "^1.146.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
     "typescript": "^5.3.0"
   }
 }

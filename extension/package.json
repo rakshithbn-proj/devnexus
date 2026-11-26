@@ -1,0 +1,2691 @@
+{
+  "name": "devnexus-copilot",
+  "displayName": "DevNexus for Copilot",
+  "description": "Jira Server and Bitbucket Server tools for Copilot Chat, without an MCP server.",
+  "version": "0.1.1",
+  "publisher": "devnexus",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.146.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rakshithbn-proj/devnexus"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "devnexus.showToolStatus",
+        "title": "Show Tool Status",
+        "category": "DevNexus"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "devnexus_jira_get_issue",
+        "displayName": "DevNexus: Jira get issue",
+        "modelDescription": "Jira Server: Fetch all Jira issue fields available to your account, including the complete description and custom fields. Returns a readable summary and lossless JSON of every field returned by Jira.",
+        "userDescription": "Fetch all Jira issue fields available to your account, including the complete description and custom fields. Returns a readable summary and lossless JSON of every field returned by Jira.",
+        "toolReferenceName": "devnexus_jira_get_issue",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Jira issue key, e.g. PROJ-123"
+            }
+          },
+          "required": [
+            "issueKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_create_issue",
+        "displayName": "DevNexus: Jira create issue",
+        "modelDescription": "Jira Server: Create a new Jira issue (Story, Task, or Bug).",
+        "userDescription": "Create a new Jira issue (Story, Task, or Bug).",
+        "toolReferenceName": "devnexus_jira_create_issue",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "projectKey": {
+              "type": "string",
+              "description": "Project key, e.g. PROJ"
+            },
+            "issueType": {
+              "type": "string",
+              "enum": [
+                "Story",
+                "Task",
+                "Bug"
+              ],
+              "description": "Issue type"
+            },
+            "summary": {
+              "type": "string",
+              "description": "Issue summary/title"
+            },
+            "description": {
+              "description": "Issue description",
+              "type": "string"
+            },
+            "labels": {
+              "description": "Labels",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "fixVersions": {
+              "description": "Fix version names",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "assignee": {
+              "description": "Username or \"self\"",
+              "type": "string"
+            }
+          },
+          "required": [
+            "projectKey",
+            "issueType",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_create_subtask",
+        "displayName": "DevNexus: Jira create subtask",
+        "modelDescription": "Jira Server: Create a subtask under a parent Jira issue. Inherits fix versions from parent if not specified.",
+        "userDescription": "Create a subtask under a parent Jira issue. Inherits fix versions from parent if not specified.",
+        "toolReferenceName": "devnexus_jira_create_subtask",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "parentKey": {
+              "type": "string",
+              "description": "Parent issue key, e.g. PROJ-123"
+            },
+            "summary": {
+              "type": "string",
+              "description": "Subtask summary"
+            },
+            "description": {
+              "type": "string"
+            },
+            "labels": {
+              "description": "Labels",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "fixVersions": {
+              "description": "Fix versions (inherited from parent if omitted)",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "assignee": {
+              "description": "Username or \"self\"",
+              "type": "string"
+            }
+          },
+          "required": [
+            "parentKey",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_search",
+        "displayName": "DevNexus: Jira search",
+        "modelDescription": "Jira Server: Search Jira issues using JQL. Returns key, summary, status, assignee.",
+        "userDescription": "Search Jira issues using JQL. Returns key, summary, status, assignee.",
+        "toolReferenceName": "devnexus_jira_search",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "jql": {
+              "type": "string",
+              "description": "JQL query, e.g. \"project = PROJ AND assignee = currentUser() AND status != Done\""
+            },
+            "maxResults": {
+              "description": "Max results (default 20)",
+              "type": "number"
+            }
+          },
+          "required": [
+            "jql"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_transition",
+        "displayName": "DevNexus: Jira transition",
+        "modelDescription": "Jira Server: Transition a Jira issue to a new status.",
+        "userDescription": "Transition a Jira issue to a new status.",
+        "toolReferenceName": "devnexus_jira_transition",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            },
+            "transitionName": {
+              "type": "string",
+              "description": "Target status: \"In Progress\", \"Resolved\", \"Done\", \"Closed\", \"Open\""
+            }
+          },
+          "required": [
+            "issueKey",
+            "transitionName"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_add_comment",
+        "displayName": "DevNexus: Jira add comment",
+        "modelDescription": "Jira Server: Add a comment to a Jira issue.",
+        "userDescription": "Add a comment to a Jira issue.",
+        "toolReferenceName": "devnexus_jira_add_comment",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            },
+            "body": {
+              "type": "string",
+              "description": "Comment text"
+            }
+          },
+          "required": [
+            "issueKey",
+            "body"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_update_fields",
+        "displayName": "DevNexus: Jira update fields",
+        "modelDescription": "Jira Server: Update fields on a Jira issue (summary, description, labels, fixVersions, assignee, priority, time estimates, dates).",
+        "userDescription": "Update fields on a Jira issue (summary, description, labels, fixVersions, assignee, priority, time estimates, dates).",
+        "toolReferenceName": "devnexus_jira_update_fields",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            },
+            "fields": {
+              "type": "object",
+              "properties": {
+                "summary": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "labels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "fixVersions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "assignee": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "string"
+                },
+                "originalEstimate": {
+                  "description": "e.g. \"2h\", \"1d\"",
+                  "type": "string"
+                },
+                "remainingEstimate": {
+                  "description": "e.g. \"2h\", \"30m\"",
+                  "type": "string"
+                },
+                "dueDate": {
+                  "description": "YYYY-MM-DD",
+                  "type": "string"
+                },
+                "startDate": {
+                  "description": "YYYY-MM-DD",
+                  "type": "string"
+                },
+                "forecastDate": {
+                  "description": "YYYY-MM-DD",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "Fields to update"
+            }
+          },
+          "required": [
+            "issueKey",
+            "fields"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_review_complete",
+        "displayName": "DevNexus: Jira review complete",
+        "modelDescription": "Jira Server: Posts \"Independent review complete\" on the originating ticket if FMS_*_REVIEW label; otherwise on the ticket itself.",
+        "userDescription": "Posts \"Independent review complete\" on the originating ticket if FMS_*_REVIEW label; otherwise on the ticket itself.",
+        "toolReferenceName": "devnexus_jira_review_complete",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "The review ticket key, e.g. PROJ-789"
+            }
+          },
+          "required": [
+            "issueKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_log_work",
+        "displayName": "DevNexus: Jira log work",
+        "modelDescription": "Jira Server: Log time spent working on a Jira issue.",
+        "userDescription": "Log time spent working on a Jira issue.",
+        "toolReferenceName": "devnexus_jira_log_work",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key, e.g. PROJ-456"
+            },
+            "timeSpent": {
+              "type": "string",
+              "description": "Time spent, e.g. \"2h\", \"1h 30m\""
+            },
+            "started": {
+              "description": "ISO 8601 start time. Defaults to now.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "issueKey",
+            "timeSpent"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_link_issues",
+        "displayName": "DevNexus: Jira link issues",
+        "modelDescription": "Jira Server: Link two Jira issues (blocks, relates to, is caused by, duplicates).",
+        "userDescription": "Link two Jira issues (blocks, relates to, is caused by, duplicates).",
+        "toolReferenceName": "devnexus_jira_link_issues",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "linkType": {
+              "type": "string",
+              "description": "Link type: \"blocks\", \"relates to\", \"is caused by\", \"duplicates\""
+            },
+            "inwardKey": {
+              "type": "string",
+              "description": "Inward issue key"
+            },
+            "outwardKey": {
+              "type": "string",
+              "description": "Outward issue key"
+            }
+          },
+          "required": [
+            "linkType",
+            "inwardKey",
+            "outwardKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_list_subtasks",
+        "displayName": "DevNexus: Jira list subtasks",
+        "modelDescription": "Jira Server: List all subtasks of a parent Jira issue.",
+        "userDescription": "List all subtasks of a parent Jira issue.",
+        "toolReferenceName": "devnexus_jira_list_subtasks",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "parentKey": {
+              "type": "string",
+              "description": "Parent issue key"
+            }
+          },
+          "required": [
+            "parentKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_assign",
+        "displayName": "DevNexus: Jira assign",
+        "modelDescription": "Jira Server: Assign a Jira issue. Use \"self\" to assign to yourself.",
+        "userDescription": "Assign a Jira issue. Use \"self\" to assign to yourself.",
+        "toolReferenceName": "devnexus_jira_assign",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            },
+            "assignee": {
+              "type": "string",
+              "description": "Username or \"self\""
+            }
+          },
+          "required": [
+            "issueKey",
+            "assignee"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_list_initiative_issues",
+        "displayName": "DevNexus: Jira list initiative issues",
+        "modelDescription": "Jira Server: List all child issues and their sub-issues under a Jira epic/initiative. Shows key, summary, status, assignee, dates.",
+        "userDescription": "List all child issues and their sub-issues under a Jira epic/initiative. Shows key, summary, status, assignee, dates.",
+        "toolReferenceName": "devnexus_jira_list_initiative_issues",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "initiativeKey": {
+              "type": "string",
+              "description": "Initiative/epic issue key, e.g. PROJ-100"
+            },
+            "assignee": {
+              "description": "Username to filter by. Omit or \"self\" for current user.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "initiativeKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_update_issue_dates",
+        "displayName": "DevNexus: Jira update issue dates",
+        "modelDescription": "Jira Server: Update date fields on a Jira issue: start date, due date, or forecast completion.",
+        "userDescription": "Update date fields on a Jira issue: start date, due date, or forecast completion.",
+        "toolReferenceName": "devnexus_jira_update_issue_dates",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key, e.g. PROJ-111"
+            },
+            "startDate": {
+              "description": "Start date YYYY-MM-DD. Empty string to clear.",
+              "type": "string"
+            },
+            "dueDate": {
+              "description": "Due date YYYY-MM-DD. Empty string to clear.",
+              "type": "string"
+            },
+            "forecastCompletion": {
+              "description": "Forecast completion YYYY-MM-DD. Empty string to clear.",
+              "type": "string"
+            },
+            "forecastFieldId": {
+              "description": "Override custom field ID for forecast completion.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "issueKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_delete_issue",
+        "displayName": "DevNexus: Jira delete issue",
+        "modelDescription": "Jira Server: Permanently delete a Jira issue.",
+        "userDescription": "Permanently delete a Jira issue.",
+        "toolReferenceName": "devnexus_jira_delete_issue",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key to delete"
+            }
+          },
+          "required": [
+            "issueKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_clone_issue",
+        "displayName": "DevNexus: Jira clone issue",
+        "modelDescription": "Jira Server: Clone an existing Jira issue, copying its type, description, labels, and fix versions.",
+        "userDescription": "Clone an existing Jira issue, copying its type, description, labels, and fix versions.",
+        "toolReferenceName": "devnexus_jira_clone_issue",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "sourceKey": {
+              "type": "string",
+              "description": "Source issue key to clone"
+            },
+            "summary": {
+              "description": "New summary (defaults to \"[Clone] original summary\")",
+              "type": "string"
+            },
+            "assignee": {
+              "description": "Assignee username or \"self\"",
+              "type": "string"
+            },
+            "labels": {
+              "description": "Override labels",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "fixVersions": {
+              "description": "Override fix versions",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sourceKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_bulk_create",
+        "displayName": "DevNexus: Jira bulk create",
+        "modelDescription": "Jira Server: Create multiple Jira issues in a single API call.",
+        "userDescription": "Create multiple Jira issues in a single API call.",
+        "toolReferenceName": "devnexus_jira_bulk_create",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "projectKey": {
+                    "type": "string"
+                  },
+                  "issueType": {
+                    "type": "string",
+                    "enum": [
+                      "Story",
+                      "Task",
+                      "Bug"
+                    ]
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "labels": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "fixVersions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "assignee": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "projectKey",
+                  "issueType",
+                  "summary"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Array of issues to create"
+            }
+          },
+          "required": [
+            "issues"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_list_comments",
+        "displayName": "DevNexus: Jira list comments",
+        "modelDescription": "Jira Server: List all comments on a Jira issue.",
+        "userDescription": "List all comments on a Jira issue.",
+        "toolReferenceName": "devnexus_jira_list_comments",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            }
+          },
+          "required": [
+            "issueKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_update_comment",
+        "displayName": "DevNexus: Jira update comment",
+        "modelDescription": "Jira Server: Update the text of an existing comment on a Jira issue.",
+        "userDescription": "Update the text of an existing comment on a Jira issue.",
+        "toolReferenceName": "devnexus_jira_update_comment",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            },
+            "commentId": {
+              "type": "string",
+              "description": "Comment ID (from list_comments)"
+            },
+            "body": {
+              "type": "string",
+              "description": "New comment text"
+            }
+          },
+          "required": [
+            "issueKey",
+            "commentId",
+            "body"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_delete_comment",
+        "displayName": "DevNexus: Jira delete comment",
+        "modelDescription": "Jira Server: Delete a comment from a Jira issue.",
+        "userDescription": "Delete a comment from a Jira issue.",
+        "toolReferenceName": "devnexus_jira_delete_comment",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            },
+            "commentId": {
+              "type": "string",
+              "description": "Comment ID to delete"
+            }
+          },
+          "required": [
+            "issueKey",
+            "commentId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_list_worklogs",
+        "displayName": "DevNexus: Jira list worklogs",
+        "modelDescription": "Jira Server: List all work log entries on a Jira issue.",
+        "userDescription": "List all work log entries on a Jira issue.",
+        "toolReferenceName": "devnexus_jira_list_worklogs",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            }
+          },
+          "required": [
+            "issueKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_update_worklog",
+        "displayName": "DevNexus: Jira update worklog",
+        "modelDescription": "Jira Server: Update an existing worklog entry.",
+        "userDescription": "Update an existing worklog entry.",
+        "toolReferenceName": "devnexus_jira_update_worklog",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            },
+            "worklogId": {
+              "type": "string",
+              "description": "Worklog ID (from list_worklogs)"
+            },
+            "timeSpent": {
+              "type": "string",
+              "description": "New time spent, e.g. \"2h\", \"30m\""
+            },
+            "started": {
+              "description": "ISO 8601 start time (optional)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "issueKey",
+            "worklogId",
+            "timeSpent"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_delete_worklog",
+        "displayName": "DevNexus: Jira delete worklog",
+        "modelDescription": "Jira Server: Delete a worklog entry from a Jira issue.",
+        "userDescription": "Delete a worklog entry from a Jira issue.",
+        "toolReferenceName": "devnexus_jira_delete_worklog",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            },
+            "worklogId": {
+              "type": "string",
+              "description": "Worklog ID to delete"
+            }
+          },
+          "required": [
+            "issueKey",
+            "worklogId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_delete_link",
+        "displayName": "DevNexus: Jira delete link",
+        "modelDescription": "Jira Server: Delete a link between two Jira issues by link ID.",
+        "userDescription": "Delete a link between two Jira issues by link ID.",
+        "toolReferenceName": "devnexus_jira_delete_link",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "linkId": {
+              "type": "string",
+              "description": "Issue link ID"
+            }
+          },
+          "required": [
+            "linkId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_list_link_types",
+        "displayName": "DevNexus: Jira list link types",
+        "modelDescription": "Jira Server: List all valid issue link type names.",
+        "userDescription": "List all valid issue link type names.",
+        "toolReferenceName": "devnexus_jira_list_link_types",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_get_watchers",
+        "displayName": "DevNexus: Jira get watchers",
+        "modelDescription": "Jira Server: Get the list of watchers on a Jira issue.",
+        "userDescription": "Get the list of watchers on a Jira issue.",
+        "toolReferenceName": "devnexus_jira_get_watchers",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            }
+          },
+          "required": [
+            "issueKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_watch_issue",
+        "displayName": "DevNexus: Jira watch issue",
+        "modelDescription": "Jira Server: Start watching a Jira issue.",
+        "userDescription": "Start watching a Jira issue.",
+        "toolReferenceName": "devnexus_jira_watch_issue",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            },
+            "username": {
+              "description": "Username to add as watcher (omit for self)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "issueKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_unwatch_issue",
+        "displayName": "DevNexus: Jira unwatch issue",
+        "modelDescription": "Jira Server: Stop watching a Jira issue.",
+        "userDescription": "Stop watching a Jira issue.",
+        "toolReferenceName": "devnexus_jira_unwatch_issue",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            },
+            "username": {
+              "description": "Username to remove (omit for self)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "issueKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_vote_issue",
+        "displayName": "DevNexus: Jira vote issue",
+        "modelDescription": "Jira Server: Vote for a Jira issue.",
+        "userDescription": "Vote for a Jira issue.",
+        "toolReferenceName": "devnexus_jira_vote_issue",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            }
+          },
+          "required": [
+            "issueKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_list_projects",
+        "displayName": "DevNexus: Jira list projects",
+        "modelDescription": "Jira Server: List all accessible Jira projects.",
+        "userDescription": "List all accessible Jira projects.",
+        "toolReferenceName": "devnexus_jira_list_projects",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_get_project_versions",
+        "displayName": "DevNexus: Jira get project versions",
+        "modelDescription": "Jira Server: List all fix versions in a Jira project.",
+        "userDescription": "List all fix versions in a Jira project.",
+        "toolReferenceName": "devnexus_jira_get_project_versions",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "projectKey": {
+              "type": "string",
+              "description": "Project key, e.g. PROJ"
+            }
+          },
+          "required": [
+            "projectKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_get_project_components",
+        "displayName": "DevNexus: Jira get project components",
+        "modelDescription": "Jira Server: List all components in a Jira project.",
+        "userDescription": "List all components in a Jira project.",
+        "toolReferenceName": "devnexus_jira_get_project_components",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "projectKey": {
+              "type": "string",
+              "description": "Project key"
+            }
+          },
+          "required": [
+            "projectKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_get_issue_types",
+        "displayName": "DevNexus: Jira get issue types",
+        "modelDescription": "Jira Server: List all available Jira issue types.",
+        "userDescription": "List all available Jira issue types.",
+        "toolReferenceName": "devnexus_jira_get_issue_types",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_get_priorities",
+        "displayName": "DevNexus: Jira get priorities",
+        "modelDescription": "Jira Server: List all available issue priority levels.",
+        "userDescription": "List all available issue priority levels.",
+        "toolReferenceName": "devnexus_jira_get_priorities",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_get_fields",
+        "displayName": "DevNexus: Jira get fields",
+        "modelDescription": "Jira Server: List all Jira fields — standard and custom — with their IDs and types.",
+        "userDescription": "List all Jira fields — standard and custom — with their IDs and types.",
+        "toolReferenceName": "devnexus_jira_get_fields",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_get_changelog",
+        "displayName": "DevNexus: Jira get changelog",
+        "modelDescription": "Jira Server: Get the full change history of a Jira issue.",
+        "userDescription": "Get the full change history of a Jira issue.",
+        "toolReferenceName": "devnexus_jira_get_changelog",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "issueKey": {
+              "type": "string",
+              "description": "Issue key"
+            },
+            "maxResults": {
+              "description": "Max history entries (default 20)",
+              "type": "number"
+            }
+          },
+          "required": [
+            "issueKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_create_version",
+        "displayName": "DevNexus: Jira create version",
+        "modelDescription": "Jira Server: Create a new fix version in a Jira project.",
+        "userDescription": "Create a new fix version in a Jira project.",
+        "toolReferenceName": "devnexus_jira_create_version",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "projectKey": {
+              "type": "string",
+              "description": "Project key"
+            },
+            "name": {
+              "type": "string",
+              "description": "Version name"
+            },
+            "description": {
+              "type": "string"
+            },
+            "startDate": {
+              "description": "Start date (YYYY-MM-DD)",
+              "type": "string"
+            },
+            "releaseDate": {
+              "description": "Release date (YYYY-MM-DD)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "projectKey",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_update_version",
+        "displayName": "DevNexus: Jira update version",
+        "modelDescription": "Jira Server: Update a fix version (mark as released/archived, change name or dates).",
+        "userDescription": "Update a fix version (mark as released/archived, change name or dates).",
+        "toolReferenceName": "devnexus_jira_update_version",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "versionId": {
+              "type": "string",
+              "description": "Version ID (from get_project_versions)"
+            },
+            "name": {
+              "description": "New version name",
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "released": {
+              "description": "Mark as released",
+              "type": "boolean"
+            },
+            "archived": {
+              "description": "Mark as archived",
+              "type": "boolean"
+            },
+            "startDate": {
+              "description": "Start date (YYYY-MM-DD)",
+              "type": "string"
+            },
+            "releaseDate": {
+              "description": "Release date (YYYY-MM-DD)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "versionId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_search_users",
+        "displayName": "DevNexus: Jira search users",
+        "modelDescription": "Jira Server: Search for Jira users by name or username.",
+        "userDescription": "Search for Jira users by name or username.",
+        "toolReferenceName": "devnexus_jira_search_users",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Name or username to search"
+            },
+            "maxResults": {
+              "description": "Max results (default 10)",
+              "type": "number"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_get_user",
+        "displayName": "DevNexus: Jira get user",
+        "modelDescription": "Jira Server: Get a Jira user profile by exact username.",
+        "userDescription": "Get a Jira user profile by exact username.",
+        "toolReferenceName": "devnexus_jira_get_user",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "username": {
+              "type": "string",
+              "description": "Exact Jira username"
+            }
+          },
+          "required": [
+            "username"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_get_boards",
+        "displayName": "DevNexus: Jira get boards",
+        "modelDescription": "Jira Server: List Agile boards. Optionally filter by project key.",
+        "userDescription": "List Agile boards. Optionally filter by project key.",
+        "toolReferenceName": "devnexus_jira_get_boards",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "projectKey": {
+              "description": "Filter by project key, e.g. PROJ",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_get_sprints",
+        "displayName": "DevNexus: Jira get sprints",
+        "modelDescription": "Jira Server: List sprints on a board. Filter by state: active, future, or closed.",
+        "userDescription": "List sprints on a board. Filter by state: active, future, or closed.",
+        "toolReferenceName": "devnexus_jira_get_sprints",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "boardId": {
+              "type": "number",
+              "description": "Board ID (from get_boards)"
+            },
+            "state": {
+              "description": "Sprint state filter",
+              "type": "string",
+              "enum": [
+                "active",
+                "future",
+                "closed"
+              ]
+            }
+          },
+          "required": [
+            "boardId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_get_sprint_issues",
+        "displayName": "DevNexus: Jira get sprint issues",
+        "modelDescription": "Jira Server: List all issues in a sprint.",
+        "userDescription": "List all issues in a sprint.",
+        "toolReferenceName": "devnexus_jira_get_sprint_issues",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "sprintId": {
+              "type": "number",
+              "description": "Sprint ID (from get_sprints)"
+            },
+            "maxResults": {
+              "description": "Max results (default 50)",
+              "type": "number"
+            }
+          },
+          "required": [
+            "sprintId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_move_to_sprint",
+        "displayName": "DevNexus: Jira move to sprint",
+        "modelDescription": "Jira Server: Move one or more issues into a sprint.",
+        "userDescription": "Move one or more issues into a sprint.",
+        "toolReferenceName": "devnexus_jira_move_to_sprint",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "sprintId": {
+              "type": "number",
+              "description": "Sprint ID"
+            },
+            "issueKeys": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Issue keys to move, e.g. [\"PROJ-123\"]"
+            }
+          },
+          "required": [
+            "sprintId",
+            "issueKeys"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_jira_get_epics",
+        "displayName": "DevNexus: Jira get epics",
+        "modelDescription": "Jira Server: List epics on a board.",
+        "userDescription": "List epics on a board.",
+        "toolReferenceName": "devnexus_jira_get_epics",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "boardId": {
+              "type": "number",
+              "description": "Board ID"
+            },
+            "done": {
+              "description": "Include done epics (default false)",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "boardId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_list_prs",
+        "displayName": "DevNexus: Bitbucket list prs",
+        "modelDescription": "Bitbucket Server: List pull requests. Filter by state and role.",
+        "userDescription": "List pull requests. Filter by state and role.",
+        "toolReferenceName": "devnexus_bb_list_prs",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "state": {
+              "description": "PR state (default OPEN)",
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "MERGED",
+                "DECLINED"
+              ]
+            },
+            "filter": {
+              "description": "Role filter (default all)",
+              "type": "string",
+              "enum": [
+                "all",
+                "mine",
+                "reviewing"
+              ]
+            },
+            "limit": {
+              "description": "Max results (default 25)",
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_get_pr",
+        "displayName": "DevNexus: Bitbucket get pr",
+        "modelDescription": "Bitbucket Server: Get full details of a pull request.",
+        "userDescription": "Get full details of a pull request.",
+        "toolReferenceName": "devnexus_bb_get_pr",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number",
+              "description": "Pull request ID"
+            },
+            "repo": {
+              "description": "Repo slug (defaults to configured repo)",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project key (default project)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_create_pr",
+        "displayName": "DevNexus: Bitbucket create pr",
+        "modelDescription": "Bitbucket Server: Create a pull request from source to target branch.",
+        "userDescription": "Create a pull request from source to target branch.",
+        "toolReferenceName": "devnexus_bb_create_pr",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "PR title"
+            },
+            "description": {
+              "description": "PR description",
+              "type": "string"
+            },
+            "fromBranch": {
+              "type": "string",
+              "description": "Source branch"
+            },
+            "toBranch": {
+              "description": "Target branch (default develop)",
+              "type": "string"
+            },
+            "reviewers": {
+              "description": "Reviewer usernames",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "repo": {
+              "description": "Repo slug (defaults to configured repo)",
+              "type": "string"
+            },
+            "project": {
+              "description": "Project key (default project)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "fromBranch"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_merge_pr",
+        "displayName": "DevNexus: Bitbucket merge pr",
+        "modelDescription": "Bitbucket Server: Merge a pull request.",
+        "userDescription": "Merge a pull request.",
+        "toolReferenceName": "devnexus_bb_merge_pr",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number",
+              "description": "Pull request ID"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_get_changes",
+        "displayName": "DevNexus: Bitbucket get changes",
+        "modelDescription": "Bitbucket Server: List changed files in a PR with change type (ADD/MODIFY/DELETE).",
+        "userDescription": "List changed files in a PR with change type (ADD/MODIFY/DELETE).",
+        "toolReferenceName": "devnexus_bb_get_changes",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number",
+              "description": "Pull request ID"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_get_diff",
+        "displayName": "DevNexus: Bitbucket get diff",
+        "modelDescription": "Bitbucket Server: Get diff of a specific file in a PR.",
+        "userDescription": "Get diff of a specific file in a PR.",
+        "toolReferenceName": "devnexus_bb_get_diff",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number",
+              "description": "Pull request ID"
+            },
+            "filePath": {
+              "type": "string",
+              "description": "File path in repo"
+            },
+            "contextLines": {
+              "description": "Context lines (default 5)",
+              "type": "number"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId",
+            "filePath"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_list_comments",
+        "displayName": "DevNexus: Bitbucket list comments",
+        "modelDescription": "Bitbucket Server: List all comments on a pull request.",
+        "userDescription": "List all comments on a pull request.",
+        "toolReferenceName": "devnexus_bb_list_comments",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number",
+              "description": "Pull request ID"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_add_comment",
+        "displayName": "DevNexus: Bitbucket add comment",
+        "modelDescription": "Bitbucket Server: Add a general or inline comment on a PR.",
+        "userDescription": "Add a general or inline comment on a PR.",
+        "toolReferenceName": "devnexus_bb_add_comment",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number",
+              "description": "Pull request ID"
+            },
+            "text": {
+              "type": "string",
+              "description": "Comment text"
+            },
+            "filePath": {
+              "description": "File path for inline comment",
+              "type": "string"
+            },
+            "line": {
+              "description": "Line number for inline comment",
+              "type": "number"
+            },
+            "lineType": {
+              "type": "string",
+              "enum": [
+                "ADDED",
+                "REMOVED",
+                "CONTEXT"
+              ]
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "NORMAL",
+                "BLOCKER"
+              ]
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_add_reviewer",
+        "displayName": "DevNexus: Bitbucket add reviewer",
+        "modelDescription": "Bitbucket Server: Add a reviewer to a pull request.",
+        "userDescription": "Add a reviewer to a pull request.",
+        "toolReferenceName": "devnexus_bb_add_reviewer",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number",
+              "description": "Pull request ID"
+            },
+            "username": {
+              "type": "string",
+              "description": "Reviewer username"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId",
+            "username"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_remove_reviewer",
+        "displayName": "DevNexus: Bitbucket remove reviewer",
+        "modelDescription": "Bitbucket Server: Remove a reviewer from a pull request.",
+        "userDescription": "Remove a reviewer from a pull request.",
+        "toolReferenceName": "devnexus_bb_remove_reviewer",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number",
+              "description": "Pull request ID"
+            },
+            "username": {
+              "type": "string",
+              "description": "Reviewer username to remove"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId",
+            "username"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_approve_pr",
+        "displayName": "DevNexus: Bitbucket approve pr",
+        "modelDescription": "Bitbucket Server: Approve a pull request.",
+        "userDescription": "Approve a pull request.",
+        "toolReferenceName": "devnexus_bb_approve_pr",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_decline_pr",
+        "displayName": "DevNexus: Bitbucket decline pr",
+        "modelDescription": "Bitbucket Server: Decline a pull request.",
+        "userDescription": "Decline a pull request.",
+        "toolReferenceName": "devnexus_bb_decline_pr",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_needs_work",
+        "displayName": "DevNexus: Bitbucket needs work",
+        "modelDescription": "Bitbucket Server: Mark a pull request as needs work.",
+        "userDescription": "Mark a pull request as needs work.",
+        "toolReferenceName": "devnexus_bb_needs_work",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_list_repos",
+        "displayName": "DevNexus: Bitbucket list repos",
+        "modelDescription": "Bitbucket Server: List all repositories in a Bitbucket project.",
+        "userDescription": "List all repositories in a Bitbucket project.",
+        "toolReferenceName": "devnexus_bb_list_repos",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "project": {
+              "description": "Bitbucket project key",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_get_branches",
+        "displayName": "DevNexus: Bitbucket get branches",
+        "modelDescription": "Bitbucket Server: List branches in a Bitbucket repo.",
+        "userDescription": "List branches in a Bitbucket repo.",
+        "toolReferenceName": "devnexus_bb_get_branches",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "repo": {
+              "type": "string",
+              "description": "Repo slug"
+            },
+            "project": {
+              "description": "Bitbucket project key",
+              "type": "string"
+            },
+            "filter": {
+              "description": "Filter branches by name (partial match)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "repo"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_create_branch",
+        "displayName": "DevNexus: Bitbucket create branch",
+        "modelDescription": "Bitbucket Server: Create a new branch in the repository.",
+        "userDescription": "Create a new branch in the repository.",
+        "toolReferenceName": "devnexus_bb_create_branch",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "branchName": {
+              "type": "string",
+              "description": "New branch name"
+            },
+            "startPoint": {
+              "description": "Base branch or commit (default \"develop\")",
+              "type": "string"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "branchName"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_delete_branch",
+        "displayName": "DevNexus: Bitbucket delete branch",
+        "modelDescription": "Bitbucket Server: Delete a branch from a Bitbucket repository.",
+        "userDescription": "Delete a branch from a Bitbucket repository.",
+        "toolReferenceName": "devnexus_bb_delete_branch",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "branchName": {
+              "type": "string",
+              "description": "Branch name to delete"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "branchName"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_get_default_branch",
+        "displayName": "DevNexus: Bitbucket get default branch",
+        "modelDescription": "Bitbucket Server: Get the default branch of the repository.",
+        "userDescription": "Get the default branch of the repository.",
+        "toolReferenceName": "devnexus_bb_get_default_branch",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_set_default_branch",
+        "displayName": "DevNexus: Bitbucket set default branch",
+        "modelDescription": "Bitbucket Server: Set the default branch of the repository.",
+        "userDescription": "Set the default branch of the repository.",
+        "toolReferenceName": "devnexus_bb_set_default_branch",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "branchName": {
+              "type": "string",
+              "description": "Branch name to set as default"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "branchName"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_update_pr",
+        "displayName": "DevNexus: Bitbucket update pr",
+        "modelDescription": "Bitbucket Server: Update a pull request title, description, or target branch.",
+        "userDescription": "Update a pull request title, description, or target branch.",
+        "toolReferenceName": "devnexus_bb_update_pr",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number",
+              "description": "Pull request ID"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "targetBranch": {
+              "type": "string"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_reopen_pr",
+        "displayName": "DevNexus: Bitbucket reopen pr",
+        "modelDescription": "Bitbucket Server: Reopen a declined pull request.",
+        "userDescription": "Reopen a declined pull request.",
+        "toolReferenceName": "devnexus_bb_reopen_pr",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_check_merge",
+        "displayName": "DevNexus: Bitbucket check merge",
+        "modelDescription": "Bitbucket Server: Check whether a pull request is mergeable.",
+        "userDescription": "Check whether a pull request is mergeable.",
+        "toolReferenceName": "devnexus_bb_check_merge",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_get_pr_commits",
+        "displayName": "DevNexus: Bitbucket get pr commits",
+        "modelDescription": "Bitbucket Server: List all commits included in a pull request.",
+        "userDescription": "List all commits included in a pull request.",
+        "toolReferenceName": "devnexus_bb_get_pr_commits",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number"
+            },
+            "limit": {
+              "description": "Max results (default 100)",
+              "type": "number"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_get_commits",
+        "displayName": "DevNexus: Bitbucket get commits",
+        "modelDescription": "Bitbucket Server: Get commit history for a branch or file path.",
+        "userDescription": "Get commit history for a branch or file path.",
+        "toolReferenceName": "devnexus_bb_get_commits",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "until": {
+              "description": "Branch name",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Max results (default 25)",
+              "type": "number"
+            },
+            "path": {
+              "description": "Filter commits touching a specific file path",
+              "type": "string"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_get_commit",
+        "displayName": "DevNexus: Bitbucket get commit",
+        "modelDescription": "Bitbucket Server: Get details of a single commit by its SHA.",
+        "userDescription": "Get details of a single commit by its SHA.",
+        "toolReferenceName": "devnexus_bb_get_commit",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "commitId": {
+              "type": "string",
+              "description": "Full or abbreviated commit SHA"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "commitId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_list_tasks",
+        "displayName": "DevNexus: Bitbucket list tasks",
+        "modelDescription": "Bitbucket Server: List all tasks (to-do items) on a pull request.",
+        "userDescription": "List all tasks (to-do items) on a pull request.",
+        "toolReferenceName": "devnexus_bb_list_tasks",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_create_task",
+        "displayName": "DevNexus: Bitbucket create task",
+        "modelDescription": "Bitbucket Server: Create a task (to-do item) on a pull request.",
+        "userDescription": "Create a task (to-do item) on a pull request.",
+        "toolReferenceName": "devnexus_bb_create_task",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string",
+              "description": "Task text/description"
+            },
+            "commentId": {
+              "description": "Anchor the task to a specific comment ID",
+              "type": "number"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_resolve_task",
+        "displayName": "DevNexus: Bitbucket resolve task",
+        "modelDescription": "Bitbucket Server: Mark a pull request task as resolved.",
+        "userDescription": "Mark a pull request task as resolved.",
+        "toolReferenceName": "devnexus_bb_resolve_task",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number",
+              "description": "Pull request ID (needed to fetch task version)"
+            },
+            "taskId": {
+              "type": "number",
+              "description": "Task ID (from list_tasks)"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId",
+            "taskId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_delete_task",
+        "displayName": "DevNexus: Bitbucket delete task",
+        "modelDescription": "Bitbucket Server: Delete a task from a pull request.",
+        "userDescription": "Delete a task from a pull request.",
+        "toolReferenceName": "devnexus_bb_delete_task",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number"
+            },
+            "taskId": {
+              "type": "number",
+              "description": "Task ID to delete"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId",
+            "taskId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_update_comment",
+        "displayName": "DevNexus: Bitbucket update comment",
+        "modelDescription": "Bitbucket Server: Update the text of an existing comment on a pull request.",
+        "userDescription": "Update the text of an existing comment on a pull request.",
+        "toolReferenceName": "devnexus_bb_update_comment",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number"
+            },
+            "commentId": {
+              "type": "number",
+              "description": "Comment ID to update"
+            },
+            "text": {
+              "type": "string",
+              "description": "New comment text"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId",
+            "commentId",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_delete_comment",
+        "displayName": "DevNexus: Bitbucket delete comment",
+        "modelDescription": "Bitbucket Server: Delete a comment from a pull request.",
+        "userDescription": "Delete a comment from a pull request.",
+        "toolReferenceName": "devnexus_bb_delete_comment",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number"
+            },
+            "commentId": {
+              "type": "number",
+              "description": "Comment ID to delete"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId",
+            "commentId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_reply_to_comment",
+        "displayName": "DevNexus: Bitbucket reply to comment",
+        "modelDescription": "Bitbucket Server: Reply to an existing comment on a pull request.",
+        "userDescription": "Reply to an existing comment on a pull request.",
+        "toolReferenceName": "devnexus_bb_reply_to_comment",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prId": {
+              "type": "number"
+            },
+            "parentCommentId": {
+              "type": "number",
+              "description": "Parent comment ID to reply to"
+            },
+            "text": {
+              "type": "string",
+              "description": "Reply text"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prId",
+            "parentCommentId",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_get_file",
+        "displayName": "DevNexus: Bitbucket get file",
+        "modelDescription": "Bitbucket Server: Get the raw content of a file from the repository.",
+        "userDescription": "Get the raw content of a file from the repository.",
+        "toolReferenceName": "devnexus_bb_get_file",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "File path within the repo, e.g. \"src/main.py\""
+            },
+            "branch": {
+              "description": "Branch name (default: repo default branch)",
+              "type": "string"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_browse",
+        "displayName": "DevNexus: Bitbucket browse",
+        "modelDescription": "Bitbucket Server: Browse the file tree of a repository at a specific path and branch.",
+        "userDescription": "Browse the file tree of a repository at a specific path and branch.",
+        "toolReferenceName": "devnexus_bb_browse",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "path": {
+              "description": "Directory path to browse (omit for root)",
+              "type": "string"
+            },
+            "branch": {
+              "type": "string"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_compare",
+        "displayName": "DevNexus: Bitbucket compare",
+        "modelDescription": "Bitbucket Server: Compare two branches — shows commits and file changes between them.",
+        "userDescription": "Compare two branches — shows commits and file changes between them.",
+        "toolReferenceName": "devnexus_bb_compare",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Source branch name"
+            },
+            "to": {
+              "type": "string",
+              "description": "Target branch name"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_list_tags",
+        "displayName": "DevNexus: Bitbucket list tags",
+        "modelDescription": "Bitbucket Server: List all tags in the repository.",
+        "userDescription": "List all tags in the repository.",
+        "toolReferenceName": "devnexus_bb_list_tags",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "filter": {
+              "description": "Filter tags by name (partial match)",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Max results (default 100)",
+              "type": "number"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_create_tag",
+        "displayName": "DevNexus: Bitbucket create tag",
+        "modelDescription": "Bitbucket Server: Create a new tag pointing to a commit.",
+        "userDescription": "Create a new tag pointing to a commit.",
+        "toolReferenceName": "devnexus_bb_create_tag",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Tag name"
+            },
+            "commitId": {
+              "type": "string",
+              "description": "Commit SHA to tag"
+            },
+            "message": {
+              "description": "Annotated tag message (optional)",
+              "type": "string"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "commitId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_delete_tag",
+        "displayName": "DevNexus: Bitbucket delete tag",
+        "modelDescription": "Bitbucket Server: Delete a tag from the repository.",
+        "userDescription": "Delete a tag from the repository.",
+        "toolReferenceName": "devnexus_bb_delete_tag",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Tag name to delete"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_get_build_status",
+        "displayName": "DevNexus: Bitbucket get build status",
+        "modelDescription": "Bitbucket Server: Get CI/CD build statuses reported for a specific commit.",
+        "userDescription": "Get CI/CD build statuses reported for a specific commit.",
+        "toolReferenceName": "devnexus_bb_get_build_status",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "commitId": {
+              "type": "string",
+              "description": "Full commit SHA"
+            }
+          },
+          "required": [
+            "commitId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devnexus_bb_set_build_status",
+        "displayName": "DevNexus: Bitbucket set build status",
+        "modelDescription": "Bitbucket Server: Report a CI/CD build status for a commit.",
+        "userDescription": "Report a CI/CD build status for a commit.",
+        "toolReferenceName": "devnexus_bb_set_build_status",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "commitId": {
+              "type": "string",
+              "description": "Full commit SHA"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "SUCCESSFUL",
+                "FAILED",
+                "INPROGRESS"
+              ],
+              "description": "Build state"
+            },
+            "key": {
+              "type": "string",
+              "description": "Unique key for this build, e.g. \"ci-pipeline\""
+            },
+            "url": {
+              "type": "string",
+              "description": "URL to the build details page"
+            },
+            "name": {
+              "description": "Human-readable build name",
+              "type": "string"
+            },
+            "description": {
+              "description": "Build status description",
+              "type": "string"
+            }
+          },
+          "required": [
+            "commitId",
+            "state",
+            "key",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "activationEvents": [
+    "onLanguageModelTool:devnexus_jira_get_issue",
+    "onLanguageModelTool:devnexus_jira_create_issue",
+    "onLanguageModelTool:devnexus_jira_create_subtask",
+    "onLanguageModelTool:devnexus_jira_search",
+    "onLanguageModelTool:devnexus_jira_transition",
+    "onLanguageModelTool:devnexus_jira_add_comment",
+    "onLanguageModelTool:devnexus_jira_update_fields",
+    "onLanguageModelTool:devnexus_jira_review_complete",
+    "onLanguageModelTool:devnexus_jira_log_work",
+    "onLanguageModelTool:devnexus_jira_link_issues",
+    "onLanguageModelTool:devnexus_jira_list_subtasks",
+    "onLanguageModelTool:devnexus_jira_assign",
+    "onLanguageModelTool:devnexus_jira_list_initiative_issues",
+    "onLanguageModelTool:devnexus_jira_update_issue_dates",
+    "onLanguageModelTool:devnexus_jira_delete_issue",
+    "onLanguageModelTool:devnexus_jira_clone_issue",
+    "onLanguageModelTool:devnexus_jira_bulk_create",
+    "onLanguageModelTool:devnexus_jira_list_comments",
+    "onLanguageModelTool:devnexus_jira_update_comment",
+    "onLanguageModelTool:devnexus_jira_delete_comment",
+    "onLanguageModelTool:devnexus_jira_list_worklogs",
+    "onLanguageModelTool:devnexus_jira_update_worklog",
+    "onLanguageModelTool:devnexus_jira_delete_worklog",
+    "onLanguageModelTool:devnexus_jira_delete_link",
+    "onLanguageModelTool:devnexus_jira_list_link_types",
+    "onLanguageModelTool:devnexus_jira_get_watchers",
+    "onLanguageModelTool:devnexus_jira_watch_issue",
+    "onLanguageModelTool:devnexus_jira_unwatch_issue",
+    "onLanguageModelTool:devnexus_jira_vote_issue",
+    "onLanguageModelTool:devnexus_jira_list_projects",
+    "onLanguageModelTool:devnexus_jira_get_project_versions",
+    "onLanguageModelTool:devnexus_jira_get_project_components",
+    "onLanguageModelTool:devnexus_jira_get_issue_types",
+    "onLanguageModelTool:devnexus_jira_get_priorities",
+    "onLanguageModelTool:devnexus_jira_get_fields",
+    "onLanguageModelTool:devnexus_jira_get_changelog",
+    "onLanguageModelTool:devnexus_jira_create_version",
+    "onLanguageModelTool:devnexus_jira_update_version",
+    "onLanguageModelTool:devnexus_jira_search_users",
+    "onLanguageModelTool:devnexus_jira_get_user",
+    "onLanguageModelTool:devnexus_jira_get_boards",
+    "onLanguageModelTool:devnexus_jira_get_sprints",
+    "onLanguageModelTool:devnexus_jira_get_sprint_issues",
+    "onLanguageModelTool:devnexus_jira_move_to_sprint",
+    "onLanguageModelTool:devnexus_jira_get_epics",
+    "onLanguageModelTool:devnexus_bb_list_prs",
+    "onLanguageModelTool:devnexus_bb_get_pr",
+    "onLanguageModelTool:devnexus_bb_create_pr",
+    "onLanguageModelTool:devnexus_bb_merge_pr",
+    "onLanguageModelTool:devnexus_bb_get_changes",
+    "onLanguageModelTool:devnexus_bb_get_diff",
+    "onLanguageModelTool:devnexus_bb_list_comments",
+    "onLanguageModelTool:devnexus_bb_add_comment",
+    "onLanguageModelTool:devnexus_bb_add_reviewer",
+    "onLanguageModelTool:devnexus_bb_remove_reviewer",
+    "onLanguageModelTool:devnexus_bb_approve_pr",
+    "onLanguageModelTool:devnexus_bb_decline_pr",
+    "onLanguageModelTool:devnexus_bb_needs_work",
+    "onLanguageModelTool:devnexus_bb_list_repos",
+    "onLanguageModelTool:devnexus_bb_get_branches",
+    "onLanguageModelTool:devnexus_bb_create_branch",
+    "onLanguageModelTool:devnexus_bb_delete_branch",
+    "onLanguageModelTool:devnexus_bb_get_default_branch",
+    "onLanguageModelTool:devnexus_bb_set_default_branch",
+    "onLanguageModelTool:devnexus_bb_update_pr",
+    "onLanguageModelTool:devnexus_bb_reopen_pr",
+    "onLanguageModelTool:devnexus_bb_check_merge",
+    "onLanguageModelTool:devnexus_bb_get_pr_commits",
+    "onLanguageModelTool:devnexus_bb_get_commits",
+    "onLanguageModelTool:devnexus_bb_get_commit",
+    "onLanguageModelTool:devnexus_bb_list_tasks",
+    "onLanguageModelTool:devnexus_bb_create_task",
+    "onLanguageModelTool:devnexus_bb_resolve_task",
+    "onLanguageModelTool:devnexus_bb_delete_task",
+    "onLanguageModelTool:devnexus_bb_update_comment",
+    "onLanguageModelTool:devnexus_bb_delete_comment",
+    "onLanguageModelTool:devnexus_bb_reply_to_comment",
+    "onLanguageModelTool:devnexus_bb_get_file",
+    "onLanguageModelTool:devnexus_bb_browse",
+    "onLanguageModelTool:devnexus_bb_compare",
+    "onLanguageModelTool:devnexus_bb_list_tags",
+    "onLanguageModelTool:devnexus_bb_create_tag",
+    "onLanguageModelTool:devnexus_bb_delete_tag",
+    "onLanguageModelTool:devnexus_bb_get_build_status",
+    "onLanguageModelTool:devnexus_bb_set_build_status"
+  ]
+}
