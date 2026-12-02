@@ -19,6 +19,39 @@ npm run build
 
 This compiles TypeScript into `out/`. The server entry point is `out/mcp/server.js`.
 
+## Portable Windows executable
+
+Packaging requires **Windows x64 and Node.js 25.5+** for Node's built-in
+`--build-sea` support. Normal TypeScript/MCP/extension builds still support
+Node.js 20+.
+
+```powershell
+npm ci --ignore-scripts
+npm run package:cli
+```
+
+The build bundles the operation runner and dependencies with esbuild, embeds
+them with the current Node.js runtime, and produces `dist\devnexus.exe` and
+`dist\devnexus-win-x64.zip`. The ZIP includes the personal Copilot skill and
+project/third-party licenses. Building requires network access to download the
+matching Node.js license from `raw.githubusercontent.com/nodejs/node`.
+No credentials or history are bundled.
+
+Run the portable executable tests (also builds the package):
+
+```powershell
+npm run test:executable
+```
+
+These tests copy only the executable into an isolated directory, clear Node
+from the child's PATH, compare its full tool catalog, verify errors/write
+gating, and exercise Jira/Bitbucket calls against a local HTTP fixture using
+test credentials. No real services or user credentials are accessed.
+
+See [portable installation instructions](README.md#portable-windows-executable-and-copilot-skill)
+for the destination machine. The executable is unsigned; use your organization's
+approved signing process when required.
+
 ## Running the server
 
 ```bash

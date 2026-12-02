@@ -1,5 +1,6 @@
 node_modules/
 out/
+dist/
 extension/dist/
 extension/LICENSE
 .vscode/settings.json

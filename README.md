@@ -7,6 +7,77 @@
 
 DevNexus is a standalone **MCP server** that exposes Jira Server and Bitbucket Server operations as tools for AI assistants. Connect it to VS Code Copilot, Claude Desktop, or any MCP-compatible client and interact with your DevOps toolchain in natural language.
 
+## Portable Windows Executable and Copilot Skill
+
+The portable Windows x64 package includes `devnexus.exe`, its Node.js runtime,
+the DevNexus Copilot skill, this installation guide, and license notices. The destination machine does
+not need Git, Node.js, Python, the source repository, or a running MCP server.
+It still needs VS Code with Copilot and permitted terminal access, access to
+your Jira/Bitbucket servers (including VPN if required), and local credentials.
+
+Build the package **on the development machine**, using Windows x64 and Node.js
+25.5+ (this extra requirement applies only to executable packaging):
+
+```powershell
+npm ci --ignore-scripts
+npm run package:cli
+```
+
+This produces `dist\devnexus.exe` and `dist\devnexus-win-x64.zip`. Transfer the
+**ZIP** using an approved method; it contains the skill and required license
+notices as well as the executable. No credentials or conversation history are
+packaged. The build downloads the matching Node.js license from the official
+Node.js GitHub repository.
+
+On the **destination Windows x64 machine**:
+
+1. Extract the ZIP into `%USERPROFILE%\tools`. The executable should be at
+   `%USERPROFILE%\tools\devnexus\devnexus.exe`. For a ZIP in Downloads:
+
+   ```powershell
+   New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\tools"
+   Expand-Archive -LiteralPath "$env:USERPROFILE\Downloads\devnexus-win-x64.zip" -DestinationPath "$env:USERPROFILE\tools"
+   ```
+
+2. Install the included skill as a personal skill, available across repositories:
+
+   ```powershell
+   New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.copilot\skills"
+   Copy-Item -LiteralPath "$env:USERPROFILE\tools\devnexus\skills\devnexus" -Destination "$env:USERPROFILE\.copilot\skills" -Recurse
+   ```
+
+   If a personal `devnexus` skill already exists, review and update it rather
+   than creating nested directories. Remove any obsolete workspace copy with
+   the same name if it is no longer needed.
+
+3. Create `%USERPROFILE%\.devnexus\config.json` locally using the
+   [credential configuration](#2-configure-credentials) below. Both Jira and
+   Bitbucket credentials are currently required. Protect this plaintext file;
+   never include it in the transferred package or paste it into chat.
+
+4. Verify the executable without contacting either service:
+
+   ```powershell
+   & "$env:USERPROFILE\tools\devnexus\devnexus.exe" list
+   ```
+
+   Expect JSON with `"ok":true` and the operation catalog.
+
+5. Open any repository in VS Code. Run **Chat: Open Customizations**, select
+   **Skills**, and confirm `devnexus` is available. Start a fresh Copilot chat
+   with terminal tools enabled and try `/devnexus get issue PROJ-123`.
+
+The executable uses the same JSON stdin/stdout protocol as the operation runner.
+Writes are disabled unless `run --allow-write` is used. That flag does not
+prompt; the included skill instructs Copilot to obtain confirmation first.
+Opening another workspace does not change configured server/project/repository
+defaults. The skill uses an absolute installation path so it works from any repo.
+
+The executable is unsigned; organization application-control policies might
+require an approved signing/distribution process. Do not bypass these policies.
+This package targets Windows x64 only, not Linux, macOS, WSL, or remote containers.
+Rebuild and redistribute it to update the embedded runtime or dependencies.
+
 ## VS Code Extension Without MCP
 
 DevNexus also provides a VS Code extension that exposes the same tools directly to Copilot Chat in Agent mode, without starting an MCP server. Your organization must allow the extension, Copilot tools, and sharing the returned data with your AI provider.

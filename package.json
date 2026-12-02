@@ -30,6 +30,8 @@
   },
   "scripts": {
     "build": "tsc -p ./",
+    "package:cli": "npm run build && node scripts/package-cli.cjs",
+    "test:executable": "npm run package:cli && node --test test/cli-tools.test.cjs test/cli-executable.test.cjs",
     "build:extension": "npm run build && node out/extension/generateManifest.js && esbuild src/extension/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=extension/dist/extension.js && node -e \"require('fs').copyFileSync('LICENSE', 'extension/LICENSE')\"",
     "package:extension": "npm run build:extension && cd extension && vsce package --no-dependencies --out ../devnexus-vscode.vsix",
     "test:extension": "npm run build:extension && node --test test/extension.test.cjs",
